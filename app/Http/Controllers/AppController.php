@@ -8,6 +8,14 @@ use Illuminate\Validation\Rule;
 
 class AppController extends Controller
 {
+    public function beranda()
+    {
+        if (Auth::check()) return redirect()->route(auth()->user()->role.'.dashboard');
+        $angka = ['Laporan kehilangan' => LaporanKehilangan::count(), 'Barang tersedia' => BarangTemuan::where('status', 'tersedia')->count(), 'Sudah kembali' => SerahTerima::count()];
+        $terbaru = BarangTemuan::with('lokasi')->where('status', 'tersedia')->latest()->take(4)->get();
+        return view('beranda', compact('angka', 'terbaru'));
+    }
+
     public function login(Request $req)
     {
         $d = $req->validate(['username' => 'required', 'password' => 'required']);
@@ -34,7 +42,8 @@ class AppController extends Controller
             'Klaim menunggu' => $milik(KlaimBarang::where('status_klaim', 'diajukan'))->count(),
             'Sudah dikembalikan' => $u->role === 'mahasiswa' ? SerahTerima::where('penerima_id', $u->id)->count() : SerahTerima::count(),
         ];
-        return view('dashboard', compact('angka'));
+        $terbaru = BarangTemuan::with('lokasi')->where('status', 'tersedia')->latest()->take(4)->get();
+        return view('dashboard', compact('angka', 'terbaru'));
     }
 
     public function riwayat(Request $req)
@@ -53,7 +62,10 @@ class AppController extends Controller
     {
         $rows = LaporanKehilangan::with('kategori', 'user')->where('status', 'diverifikasi')->latest()->paginate(5);
         $temuan = BarangTemuan::where('status', 'tersedia')->whereIn('kategori_id', $rows->pluck('kategori_id'))->get()->groupBy('kategori_id');
-        return view('cocok', compact('rows', 'temuan'));
+        $skor = new \App\Services\PencocokanService;
+        foreach ($rows as $l) $l->kandidat = ($temuan[$l->kategori_id] ?? collect())
+            ->map(fn ($t) => ['barang' => $t, 'persen' => $skor->hitung($l, $t)])->sortByDesc('persen')->take(5);
+        return view('cocok', compact('rows'));
     }
 
     public function laporan(Request $req)

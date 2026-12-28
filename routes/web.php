@@ -6,10 +6,10 @@ Route::middleware('guest')->group(function () {
     Route::view('/login', 'login')->name('login');
     Route::post('/login', [App::class, 'login'])->middleware('throttle:5,1');
 });
-Route::get('/', fn () => redirect()->route(auth()->check() ? auth()->user()->role.'.dashboard' : 'login'));
+Route::get('/', [App::class, 'beranda'])->name('beranda');
 
 Route::middleware('auth')->group(function () {
-    foreach (['mahasiswa', 'petugas', 'admin'] as $role)
+    foreach (['mahasiswa', 'petugas'] as $role)
         Route::get("/$role/dashboard", [App::class, 'dashboard'])->middleware("role:$role")->name("$role.dashboard");
 
     Route::post('/logout', [App::class, 'logout'])->name('logout');
@@ -20,14 +20,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/password', [App::class, 'password']);
 
     Route::get('/klaim', [Klaim::class, 'index'])->name('klaim.index');
-    Route::post('/klaim', [Klaim::class, 'store'])->middleware('role:mahasiswa,admin')->name('klaim.store');
-    Route::middleware('role:admin')->group(function () {
-        Route::put('/klaim/{klaim}', [Klaim::class, 'update'])->name('klaim.update');
-        Route::delete('/klaim/{klaim}', [Klaim::class, 'destroy'])->name('klaim.destroy');
-    });
-    Route::patch('/klaim/{klaim}/verifikasi', [Klaim::class, 'verifikasi'])->middleware('role:petugas,admin')->name('klaim.verifikasi');
+    Route::post('/klaim', [Klaim::class, 'store'])->middleware('role:mahasiswa')->name('klaim.store');
+    Route::patch('/klaim/{klaim}/verifikasi', [Klaim::class, 'verifikasi'])->middleware('role:petugas')->name('klaim.verifikasi');
 
-    Route::middleware('role:petugas,admin')->group(function () {
+    Route::middleware('role:petugas')->group(function () {
         Route::get('/serah-terima', [Klaim::class, 'serah'])->name('serah');
         Route::get('/pencocokan', [App::class, 'cocok'])->name('cocok');
         Route::get('/laporan', [App::class, 'laporan'])->name('laporan');

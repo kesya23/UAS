@@ -1,5 +1,8 @@
 @extends('layout')
 @section('isi')
+@if(!$row->exists && isset($c['tanggal']) && auth()->user()->role === 'mahasiswa')
+<div class="nav nav-pills mb-3">@foreach(['kehilangan' => 'Barang hilang', 'temuan' => 'Barang ditemukan'] as $k => $v)<a class="nav-link {{ $r === $k ? 'active' : '' }}" href="{{ route('data.create', $k) }}">{{ $v }}</a>@endforeach</div>
+@endif
 <h1 class="h4">{{ $row->exists ? 'Edit' : 'Tambah' }} {{ $c['judul'] }}</h1>
 <form method="post" enctype="multipart/form-data" class="card card-body border-0" style="max-width:720px" action="{{ $row->exists ? route('data.update', [$r, $row->id]) : route('data.store', $r) }}">
 @csrf @if($row->exists) @method('PUT') @endif

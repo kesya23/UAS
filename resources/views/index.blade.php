@@ -7,17 +7,27 @@ if ($role === 'mahasiswa' && $r === 'temuan') $kolom = $kolom->except('ciri_khus
 @endphp
 <div class="d-flex justify-content-between mb-3"><h1 class="h4">{{ $c['judul'] }}</h1>
 @unless($r === 'kehilangan' && $role === 'petugas')<a class="btn btn-success" href="{{ route('data.create', $r) }}">Tambah</a>@endunless</div>
+@php
+$tab = !$item ? ['mahasiswa' => 'Mahasiswa', 'kategori' => 'Kategori', 'lokasi' => 'Lokasi'] : ($role === 'petugas' ? ['kehilangan' => 'Barang hilang', 'temuan' => 'Barang ditemukan'] : []);
+@endphp
+<div class="nav nav-pills mb-3">@foreach($tab as $k => $v)<a class="nav-link {{ $r === $k ? 'active' : '' }}" href="{{ route('data.index', $k) }}">{{ $v }}</a>@endforeach
+@if($role === 'mahasiswa' && ($r === 'kehilangan' || request('milik')))<a class="nav-link {{ $r === 'kehilangan' ? 'active' : '' }}" href="{{ route('data.index', 'kehilangan') }}">Laporan hilang</a><a class="nav-link {{ $r === 'temuan' ? 'active' : '' }}" href="{{ route('data.index', ['r' => 'temuan', 'milik' => 1]) }}">Laporan temuan</a>@endif
+@if($role === 'petugas' && $r === 'temuan')<a class="nav-link" href="{{ route('cocok') }}">Pencocokan</a>@endif</div>
 <form class="row g-2 mb-3">
+ @if($item)<div class="col-md-2"><select name="status" class="form-select"><option value="">Semua status</option>@foreach(['menunggu','diverifikasi','ditemukan','selesai','tersedia','diklaim','dikembalikan','ditolak'] as $s)<option @selected(request('status') === $s)>{{ $s }}</option>@endforeach</select></div>@endif
  <div class="col-md-3"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari nama…"></div>
  @if($item)
   @foreach(['kategori' => 'kategori', 'lokasi' => 'lokasi'] as $o)
   <div class="col-md-2"><select name="{{ $o }}_id" class="form-select"><option value="">Semua {{ $o }}</option>@foreach($opts[$o] as $k => $v)<option value="{{ $k }}" @selected(request($o.'_id') == $k)>{{ $v }}</option>@endforeach</select></div>
   @endforeach
   <div class="col-md-2"><input type="date" name="tanggal" value="{{ request('tanggal') }}" class="form-control"></div>
-  @if($role === 'mahasiswa' && $r === 'temuan')<div class="col-auto form-check mt-3"><input class="form-check-input" type="checkbox" name="milik" value="1" @checked(request('milik'))> Laporan saya</div>@endif
+  @if(request('milik'))<input type="hidden" name="milik" value="1">@endif
  @endif
  <div class="col-auto"><button class="btn btn-success">Cari</button></div>
 </form>
+@if($role === 'mahasiswa' && $r === 'temuan' && !request('milik'))
+<div class="row g-3">@forelse($rows as $row)<div class="col-sm-6 col-xl-3">@include('kartu', ['b' => $row, 'lokasi' => $opts['lokasi'][$row->lokasi_id] ?? '-', 'klaim' => true])</div>@empty<p>Belum ada barang temuan.</p>@endforelse</div>
+@else
 <div class="table-responsive bg-white rounded"><table class="table align-middle mb-0">
 <thead><tr>@foreach($kolom as $f)<th>{{ $f[0] }}</th>@endforeach @if($item)<th>Status</th>@endif<th>Aksi</th></tr></thead>
 <tbody>@forelse($rows as $row)<tr>
@@ -39,5 +49,6 @@ if ($role === 'mahasiswa' && $r === 'temuan') $kolom = $kolom->except('ciri_khus
  @endif
  </td></tr>
 @empty<tr><td colspan="12">Belum ada data.</td></tr>@endforelse</tbody></table></div>
+@endif
 <div class="mt-3">{{ $rows->links() }}</div>
 @endsection

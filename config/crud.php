@@ -11,27 +11,21 @@ $barang = fn (string $tgl, string $labelTgl, string $teks, string $labelTeks) =>
     $teks => [$labelTeks, 'textarea', 'required'],
     'foto' => ['Foto', 'file', 'nullable|image|max:2048'],
 ];
-$semua = ['admin', 'petugas', 'mahasiswa'];
+$semua = ['petugas', 'mahasiswa'];
 
 return [
-    'mahasiswa' => ['judul' => 'Data Mahasiswa', 'model' => \App\Models\User::class, 'role' => 'mahasiswa', 'roles' => ['admin'], 'fields' => [
+    'mahasiswa' => ['judul' => 'Data Mahasiswa', 'model' => \App\Models\User::class, 'role' => 'mahasiswa', 'roles' => ['petugas'], 'fields' => [
         'nim' => ['NIM', 'text', 'required|digits_between:8,20'],
         'nama' => ['Nama', 'text', 'required|max:255'],
         'email' => ['Email', 'email', 'nullable|email'],
         'fakultas' => ['Fakultas', 'text', 'nullable|max:255'],
         'program_studi' => ['Program Studi', 'text', 'nullable|max:255'],
     ]],
-    'petugas' => ['judul' => 'Data Petugas', 'model' => \App\Models\User::class, 'role' => 'petugas', 'roles' => ['admin'], 'fields' => [
-        'username' => ['Username', 'text', 'required|alpha_dash|max:50'],
-        'nama' => ['Nama', 'text', 'required|max:255'],
-        'email' => ['Email', 'email', 'nullable|email'],
-        'password' => ['Password', 'password', 'nullable|min:8'],
-    ]],
-    'kategori' => ['judul' => 'Kategori Barang', 'model' => \App\Models\KategoriBarang::class, 'roles' => ['admin'], 'fields' => [
+    'kategori' => ['judul' => 'Kategori Barang', 'model' => \App\Models\KategoriBarang::class, 'roles' => ['petugas'], 'fields' => [
         'nama_kategori' => ['Nama Kategori', 'text', 'required|max:100'],
         'deskripsi' => ['Deskripsi', 'textarea', 'nullable'],
     ]],
-    'lokasi' => ['judul' => 'Lokasi Kampus', 'model' => \App\Models\LokasiKampus::class, 'roles' => ['admin'], 'fields' => [
+    'lokasi' => ['judul' => 'Lokasi Kampus', 'model' => \App\Models\LokasiKampus::class, 'roles' => ['petugas'], 'fields' => [
         'nama_lokasi' => ['Nama Lokasi', 'text', 'required|max:100'],
         'keterangan' => ['Keterangan', 'textarea', 'nullable'],
     ]],

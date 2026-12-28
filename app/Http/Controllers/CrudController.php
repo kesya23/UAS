@@ -30,8 +30,7 @@ class CrudController extends Controller
     {
         $u = auth()->user();
         return match ($u->role) {
-            'admin' => true,
-            'petugas' => $r === 'temuan',
+            'petugas' => true,
             default => $row->user_id === $u->id && $row->status === 'menunggu',
         };
     }
@@ -53,6 +52,7 @@ class CrudController extends Controller
         if (isset($c['tanggal'])) {
             foreach (['kategori_id', 'lokasi_id'] as $f) if ($req->filled($f)) $q->where($f, $req->query($f));
             if ($req->filled('tanggal')) $q->whereDate($c['tanggal'], $req->query('tanggal'));
+            if ($req->filled('status')) $q->where('status', $req->query('status'));
             if ($req->boolean('milik')) $q->where('user_id', auth()->id());
         }
         $rows = $q->latest()->paginate(10)->withQueryString();
